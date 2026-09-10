@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "manifest.json"
+      - "**.md"
 
 permissions:
   contents: write
@@ -105,33 +108,17 @@ jobs:
         CHECKSUM=$(md5sum jellyfin-plugin-crowdmix-${VERSION}.zip | awk '{ print $1 }')
         echo "CHECKSUM=$CHECKSUM" >> $GITHUB_OUTPUT
 
-    - name: Generate manifest.json
+    - name: Update manifest.json (accumulate, never overwrite history)
       run: |
-        VERSION=${{ steps.get_version.outputs.VERSION }}
-        CHECKSUM=${{ steps.calculate_checksum.outputs.CHECKSUM }}
-        TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-        cat > manifest.json << EOF
-        [
-          {
-            "guid": "fd98574b-53f4-473d-81e1-ca86cce168bd",
-            "name": "CrowdMix",
-            "overview": "A better Instant Mix powered by real listening-crowd similarity (Last.fm), not just audio.",
-            "description": "CrowdMix replaces Jellyfin's native Instant Mix with recommendations sourced from a real listening population via the Last.fm API. It matches local tracks to the catalog, pulls similar tracks and artists, intersects with owned music, and re-ranks by your Jellyfin play history and tag overlap. Unmatched tracks fall back to the native mix.",
-            "owner": "johnpc",
-            "category": "General",
-            "versions": [
-              {
-                "version": "${VERSION}",
-                "changelog": "See the full changelog at [GitHub](https://github.com/johnpc/jellyfin-plugin-crowdmix/releases/tag/${VERSION})",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/johnpc/jellyfin-plugin-crowdmix/releases/download/${VERSION}/jellyfin-plugin-crowdmix-${VERSION}.zip",
-                "checksum": "${CHECKSUM}",
-                "timestamp": "${TIMESTAMP}"
-              }
-            ]
-          }
-        ]
-        EOF
+        python3 scripts/update-manifest.py \
+          --version ${{ steps.get_version.outputs.VERSION }} \
+          --checksum ${{ steps.calculate_checksum.outputs.CHECKSUM }}
+
+    - name: Validate manifest.json
+      run: |
+        python3 scripts/validate-manifest.py manifest.json \
+          --new-version ${{ steps.get_version.outputs.VERSION }} \
+          --zip jellyfin-plugin-crowdmix-${{ steps.get_version.outputs.VERSION }}.zip
 
     - name: Create tag and GitHub Release
       run: |
@@ -155,10 +142,26 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+    - name: Verify published release asset matches manifest
+      run: |
+        VERSION=${{ steps.get_version.outputs.VERSION }}
+        SOURCE_URL=$(python3 -c "import json; print(json.load(open('manifest.json'))[0]['versions'][0]['sourceUrl'])")
+        EXPECTED=$(python3 -c "import json; print(json.load(open('manifest.json'))[0]['versions'][0]['checksum'])")
+        echo "Downloading published asset: $SOURCE_URL"
+        curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o published.zip "$SOURCE_URL"
+        ACTUAL=$(md5sum published.zip | awk '{ print $1 }')
+        echo "manifest checksum: $EXPECTED"
+        echo "published md5:     $ACTUAL"
+        if [ "$ACTUAL" != "$EXPECTED" ]; then
+          echo "ERROR: published release asset md5 does not match manifest entry for $VERSION"
+          exit 1
+        fi
+        rm -f published.zip
+
     - name: Update manifest on main
       run: |
         git fetch origin main
         git checkout main
         git add manifest.json
-        git commit -m "chore: update manifest for ${{ steps.get_version.outputs.VERSION }}" || true
+        git diff --cached --quiet || git commit -m "chore: update manifest for ${{ steps.get_version.outputs.VERSION }}"
         git push origin main
