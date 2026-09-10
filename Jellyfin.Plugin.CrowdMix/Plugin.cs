@@ -91,7 +91,10 @@ namespace Jellyfin.Plugin.CrowdMix
                     || action.MethodInfo.Name == "GetInstantMixFromAlbum"
                     || action.MethodInfo.Name == "GetInstantMixFromSong"));
 
-            _logger.LogInformation("CrowdMix: attached to {Count} Instant Mix action(s).", count);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("CrowdMix: attached to {Count} Instant Mix action(s).", count);
+            }
         }
     }
 }

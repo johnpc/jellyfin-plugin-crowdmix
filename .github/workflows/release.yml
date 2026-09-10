@@ -18,7 +18,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: 9.0.x
+        dotnet-version: 10.0.x
 
     - name: Restore dependencies
       run: dotnet restore jellyfin-plugin-crowdmix.sln
@@ -76,7 +76,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: 9.0.x
+        dotnet-version: 10.0.x
 
     - name: Restore dependencies
       run: dotnet restore Jellyfin.Plugin.CrowdMix/Jellyfin.Plugin.CrowdMix.csproj
@@ -94,7 +94,7 @@ jobs:
       run: |
         VERSION=${{ steps.get_version.outputs.VERSION }}
         mkdir -p release
-        find Jellyfin.Plugin.CrowdMix -path "*/bin/Release/net9.0/*.dll" -exec cp {} release/ \;
+        find Jellyfin.Plugin.CrowdMix -path "*/bin/Release/net10.0/*.dll" -exec cp {} release/ \;
         cd release
         zip -r ../jellyfin-plugin-crowdmix-${VERSION}.zip .
 
@@ -123,7 +123,7 @@ jobs:
               {
                 "version": "${VERSION}",
                 "changelog": "See the full changelog at [GitHub](https://github.com/johnpc/jellyfin-plugin-crowdmix/releases/tag/${VERSION})",
-                "targetAbi": "10.11.0.0",
+                "targetAbi": "12.0.0.0",
                 "sourceUrl": "https://github.com/johnpc/jellyfin-plugin-crowdmix/releases/download/${VERSION}/jellyfin-plugin-crowdmix-${VERSION}.zip",
                 "checksum": "${CHECKSUM}",
                 "timestamp": "${TIMESTAMP}"

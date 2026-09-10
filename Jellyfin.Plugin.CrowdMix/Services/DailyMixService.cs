@@ -87,7 +87,11 @@ namespace Jellyfin.Plugin.CrowdMix.Services
             var seeds = TopSeeds(index);
             if (seeds.Count == 0)
             {
-                _logger.LogInformation("CrowdMix: no play history for {User}, skipping daily mix.", user.Username);
+                if (_logger.IsEnabled(LogLevel.Information))
+                {
+                    _logger.LogInformation("CrowdMix: no play history for {User}, skipping daily mix.", user.Username);
+                }
+
                 return;
             }
 
@@ -109,7 +113,10 @@ namespace Jellyfin.Plugin.CrowdMix.Services
 
             var final = ordered.Count > size ? ordered.Take(size).ToList() : ordered;
             await ReplacePlaylistAsync(user, final).ConfigureAwait(false);
-            _logger.LogInformation("CrowdMix: built {Count}-track daily mix for {User}.", final.Count, user.Username);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("CrowdMix: built {Count}-track daily mix for {User}.", final.Count, user.Username);
+            }
         }
 
         private async Task ReplacePlaylistAsync(User user, IReadOnlyList<Guid> itemIds)
