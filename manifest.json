@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "0.0.0.6",
+        "changelog": "https://github.com/johnpc/jellyfin-plugin-crowdmix/releases/tag/0.0.0.6",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/johnpc/jellyfin-plugin-crowdmix/releases/download/0.0.0.6/jellyfin-plugin-crowdmix-0.0.0.6.zip",
+        "checksum": "560303ced644efff792d2a9f41651a39",
+        "timestamp": "2026-09-10T02:14:14Z"
+      },
+      {
         "version": "0.0.0.5",
         "changelog": "https://github.com/johnpc/jellyfin-plugin-crowdmix/releases/tag/0.0.0.5",
         "targetAbi": "12.0.0.0",
