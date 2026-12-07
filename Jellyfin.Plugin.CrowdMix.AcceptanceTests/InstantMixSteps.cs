@@ -95,7 +95,7 @@ namespace Jellyfin.Plugin.CrowdMix.AcceptanceTests
                 : TrackNormalizer.ToKey(track, track);
         }
 
-        private sealed class StubClient : ILastFmClient
+        private sealed class StubClient : ISimilarityClient
         {
             private readonly IReadOnlyList<SimilarTrack> _similar;
 

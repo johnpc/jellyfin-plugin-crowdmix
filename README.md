@@ -7,7 +7,7 @@
 > A better Jellyfin Instant Mix, powered by the **listening crowd** — not just audio.
 
 CrowdMix replaces Jellyfin's native Instant Mix with recommendations sourced from a real
-listening population via the [Last.fm API](https://www.last.fm/api). It's a deliberately
+listening population via [Deezer's public API](https://developers.deezer.com/api) (no key, no paid tier — Last.fm, the original source, gated every method behind a paid plan in late 2026). It's a deliberately
 different bet from audio-embedding plugins like
 [BetterMix](https://github.com/StergiosBinopoulos/jellyfin-plugin-bettermix)/Deej-AI:
 
@@ -21,14 +21,14 @@ different bet from audio-embedding plugins like
 
 The insight: the thing that makes commercial recommendations feel hand-picked is the
 **wisdom of the crowd** ("people who played X also played Y"), which audio models can only
-imitate. Last.fm exposes that signal directly. CrowdMix uses it for candidate generation,
+imitate. Deezer exposes that signal as an artist's radio and related artists. CrowdMix uses it for candidate generation,
 then **re-ranks against your own library and play history** — mirroring the real
 "retrieve then learned-rerank" architecture.
 
 ## How it works
 
 1. **Match** — your seed track is normalized (case/accents/`feat.`/remaster noise stripped)
-   and matched to the Last.fm catalog by artist + title.
+   and matched to the Deezer catalog by artist + title.
 2. **Generate candidates** — `track.getSimilar` returns the crowd's similar tracks; when
    sparse, CrowdMix widens via `artist.getSimilar` → `artist.getTopTracks`.
 3. **Intersect** — candidates are matched back against tracks **you actually own**.
@@ -45,18 +45,16 @@ It also builds a per-user **CrowdMix Daily** playlist from your most-played trac
 1. In Jellyfin: **Dashboard → Plugins → Repositories → Add**, URL:
    `https://raw.githubusercontent.com/johnpc/jellyfin-plugin-crowdmix/main/manifest.json`
 2. **Catalog → CrowdMix → Install**, then restart Jellyfin.
-3. **Dashboard → Plugins → CrowdMix**, paste your free
-   [Last.fm API key](https://www.last.fm/api/account/create), and Save.
+3. **Dashboard → Plugins → CrowdMix** to tune the mix. No API key is needed.
 
 ## Configuration
 
 | Setting | Default | Purpose |
 |---|---|---|
-| Last.fm API Key | — | Required; reads the crowd signal |
 | Override native Instant Mix | on | Turn CrowdMix on/off without uninstalling |
 | Fall back to native mix | on | Use native mix when no crowd match |
 | Instant Mix size | 50 | Target tracks per mix |
-| Crowd similarity weight | 1.0 | Influence of Last.fm match score |
+| Crowd similarity weight | 1.0 | Influence of the Deezer radio/related-artist rank |
 | Tag/genre overlap weight | 0.4 | Reward candidates sharing the seed's genres |
 | Play-history affinity weight | 0.3 | Reward tracks you play often |
 | Favorite bonus weight | 0.25 | Reward favorited tracks |

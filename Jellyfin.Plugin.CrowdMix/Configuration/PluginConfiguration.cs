@@ -26,7 +26,8 @@ namespace Jellyfin.Plugin.CrowdMix.Configuration
         }
 
         /// <summary>
-        /// Gets or sets the Last.fm API key used to read the crowd signal.
+        /// Gets or sets the Last.fm API key. No longer used: the crowd signal comes from Deezer's public
+        /// API (Last.fm gated every method behind a paid tier). Kept so existing configuration files load.
         /// </summary>
         public string LastFmApiKey { get; set; }
 

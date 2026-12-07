@@ -99,7 +99,7 @@ namespace Jellyfin.Plugin.CrowdMix.Tests
             return tracks.ToDictionary(t => t.Key);
         }
 
-        private sealed class FakeClient : ILastFmClient
+        private sealed class FakeClient : ISimilarityClient
         {
             public IReadOnlyList<SimilarTrack> SimilarTracks { get; set; } = Array.Empty<SimilarTrack>();
 
