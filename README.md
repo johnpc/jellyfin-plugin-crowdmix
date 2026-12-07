@@ -45,7 +45,7 @@ It also builds a per-user **CrowdMix Daily** playlist from your most-played trac
 1. In Jellyfin: **Dashboard → Plugins → Repositories → Add**, URL:
    `https://raw.githubusercontent.com/johnpc/jellyfin-plugin-crowdmix/main/manifest.json`
 2. **Catalog → CrowdMix → Install**, then restart Jellyfin.
-3. **Dashboard → Plugins → CrowdMix**, paste your free
+3. **Dashboard → Plugins → CrowdMix** to tune the mix. No API key is needed.
 
 ## Configuration
 
