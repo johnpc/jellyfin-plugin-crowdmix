@@ -15,7 +15,7 @@ namespace Jellyfin.Plugin.CrowdMix.Services
     {
         private const int ArtistWidenThreshold = 8;
 
-        private readonly ILastFmClient _client;
+        private readonly ISimilarityClient _client;
         private readonly MixReranker _reranker;
 
         /// <summary>
@@ -23,7 +23,7 @@ namespace Jellyfin.Plugin.CrowdMix.Services
         /// </summary>
         /// <param name="client">The Last.fm crowd-signal client.</param>
         /// <param name="reranker">The hybrid re-ranker.</param>
-        public MixEngine(ILastFmClient client, MixReranker reranker)
+        public MixEngine(ISimilarityClient client, MixReranker reranker)
         {
             _client = client;
             _reranker = reranker;

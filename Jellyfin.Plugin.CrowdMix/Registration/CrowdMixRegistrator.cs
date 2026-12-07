@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Http;
+using Jellyfin.Plugin.CrowdMix.Deezer;
 using Jellyfin.Plugin.CrowdMix.LastFm;
 using Jellyfin.Plugin.CrowdMix.Services;
 using MediaBrowser.Controller;
@@ -25,13 +26,12 @@ namespace Jellyfin.Plugin.CrowdMix.Registration
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("Jellyfin-CrowdMix/1.0 (+https://github.com/johnpc/jellyfin-plugin-crowdmix)");
             });
 
-            serviceCollection.AddSingleton<ILastFmClient>(sp => new LastFmClient(
+            serviceCollection.AddSingleton<ISimilarityClient>(sp => new DeezerSimilarityClient(
                 sp.GetRequiredService<IHttpClientFactory>(),
-                sp.GetRequiredService<ILogger<LastFmClient>>(),
-                () => Plugin.GetConfiguration().LastFmApiKey));
+                sp.GetRequiredService<ILogger<DeezerSimilarityClient>>()));
 
             serviceCollection.AddSingleton<IMixEngine>(sp => new MixEngine(
-                sp.GetRequiredService<ILastFmClient>(),
+                sp.GetRequiredService<ISimilarityClient>(),
                 new MixReranker(Plugin.GetConfiguration().ToWeights())));
 
             serviceCollection.AddSingleton<ILibraryTrackReader, LibraryTrackReader>();

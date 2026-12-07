@@ -9,6 +9,8 @@ using Jellyfin.Plugin.CrowdMix.Services;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Playlists;
+using MediaBrowser.Controller.Providers;
+using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Playlists;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -23,6 +25,7 @@ namespace Jellyfin.Plugin.CrowdMix.Tests
         private readonly IPlaylistManager _playlistManager = Substitute.For<IPlaylistManager>();
         private readonly ILibraryTrackReader _trackReader = Substitute.For<ILibraryTrackReader>();
         private readonly IMixEngine _mixEngine = Substitute.For<IMixEngine>();
+        private readonly IProviderManager _providerManager = Substitute.For<IProviderManager>();
 
         [Fact]
         public async Task RunAsync_CreatesPlaylistFromMostPlayedSeeds()
@@ -50,6 +53,29 @@ namespace Jellyfin.Plugin.CrowdMix.Tests
         }
 
         [Fact]
+        public async Task RunAsync_RefreshesAnExistingDailyMixInPlace_AndGivesItTheBundledCover()
+        {
+            var user = NewUser();
+            _userManager.GetUsers().Returns(new[] { user });
+            var seed = Owned("radiohead", "karma police", playCount: 3);
+            var match = Owned("pixies", "debaser", playCount: 0);
+            _trackReader.BuildIndex(user).Returns(new Dictionary<TrackKey, OwnedTrack> { [seed.Key] = seed, [match.Key] = match });
+            _mixEngine.BuildMixAsync(seed, Arg.Any<IReadOnlyDictionary<TrackKey, OwnedTrack>>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+                .Returns(new List<Guid> { match.Id });
+            var existing = new Playlist { Id = Guid.NewGuid(), Name = "CrowdMix Daily" };
+            _playlistManager.GetPlaylists(user.Id).Returns(new[] { existing });
+
+            await Service().RunAsync(CancellationToken.None);
+
+            // Same playlist, new tracks: no delete, no create — clients keep their links.
+            await _playlistManager.DidNotReceive().CreatePlaylist(Arg.Any<PlaylistCreationRequest>());
+            _libraryManager.DidNotReceive().DeleteItem(Arg.Any<BaseItem>(), Arg.Any<DeleteOptions>(), Arg.Any<bool>());
+            await _playlistManager.Received(1).AddItemToPlaylistAsync(existing.Id, Arg.Is<IReadOnlyCollection<Guid>>(ids => ids.Count == 1), null, user.Id);
+            // A mix without art gets the bundled cover.
+            await _providerManager.Received(1).SaveImage(existing, Arg.Any<System.IO.Stream>(), "image/png", ImageType.Primary, null, Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
         public async Task RunAsync_SkipsUserWithNoPlayHistory()
         {
             var user = NewUser();
@@ -74,7 +100,7 @@ namespace Jellyfin.Plugin.CrowdMix.Tests
         private DailyMixService Service()
         {
             return new DailyMixService(
-                _userManager, _libraryManager, _playlistManager, _trackReader, _mixEngine,
+                _userManager, _libraryManager, _playlistManager, _trackReader, _mixEngine, _providerManager,
                 NullLogger<DailyMixService>.Instance);
         }
     }
