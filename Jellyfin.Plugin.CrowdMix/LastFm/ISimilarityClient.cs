@@ -6,7 +6,8 @@ namespace Jellyfin.Plugin.CrowdMix.LastFm
 {
     /// <summary>
     /// The crowd signal: which tracks listeners of a seed track (or artist) also play. Implemented
-    /// over Deezer's public API (<see cref="Deezer.DeezerSimilarityClient"/>); Last.fm, the original
+    /// over Apple Music (<see cref="AppleMusic.AppleMusicSimilarityClient"/>) and Deezer's public API
+    /// (<see cref="Deezer.DeezerSimilarityClient"/>); Last.fm, the original
     /// source, put every method behind a paid "Pro" tier in late 2026.
     /// </summary>
     public interface ISimilarityClient
