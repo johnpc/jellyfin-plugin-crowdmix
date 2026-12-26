@@ -8,6 +8,8 @@ namespace Jellyfin.Plugin.CrowdMix.AppleMusic
     /// <summary>Pure parsing of Apple Music catalog JSON (resources live under <c>data</c>).</summary>
     public static class AppleMusicParser
     {
+        private static readonly string[] CreditSeparators = { ", ", " & " };
+
         /// <summary>
         /// The id of the artist a search was for: the first result whose name matches, else the top result.
         /// </summary>
@@ -23,11 +25,11 @@ namespace Jellyfin.Plugin.CrowdMix.AppleMusic
                 return null;
             }
 
-            var wanted = TrackNormalizer.NormalizeArtist(artist);
+            var wanted = NameKey(artist);
             string? first = null;
             foreach (var (id, attributes) in Resources(artists))
             {
-                if (string.Equals(TrackNormalizer.NormalizeArtist(ReadString(attributes, "name")), wanted, StringComparison.Ordinal))
+                if (string.Equals(NameKey(ReadString(attributes, "name")), wanted, StringComparison.Ordinal))
                 {
                     return id;
                 }
@@ -55,6 +57,8 @@ namespace Jellyfin.Plugin.CrowdMix.AppleMusic
 
         /// <summary>
         /// The songs of a <c>top-songs</c> view, scored by position (1/(1+rank)) times <paramref name="weight"/>.
+        /// Apple joins every performer into one credit ("Future, Metro Boomin &amp; Kendrick Lamar") where a
+        /// library usually has the lead, so a joint credit is listed under both the whole and its first name.
         /// </summary>
         /// <param name="json">The response body.</param>
         /// <param name="weight">A 0..1 multiplier: how closely related the artist is to the seed.</param>
@@ -63,17 +67,34 @@ namespace Jellyfin.Plugin.CrowdMix.AppleMusic
         {
             using var document = JsonDocument.Parse(json);
             var results = new List<SimilarTrack>();
+            var rank = 0;
             foreach (var (_, attributes) in Resources(document.RootElement))
             {
                 var title = ReadString(attributes, "name");
                 var artist = ReadString(attributes, "artistName");
                 if (title.Length > 0 && artist.Length > 0)
                 {
-                    results.Add(new SimilarTrack(TrackNormalizer.ToKey(artist, title), weight / (2d + results.Count)));
+                    rank++;
+                    var score = weight / (1d + rank);
+                    results.Add(new SimilarTrack(TrackNormalizer.ToKey(artist, title), score));
+                    var lead = artist.Split(CreditSeparators, 2, StringSplitOptions.TrimEntries)[0];
+                    if (lead.Length > 0 && lead.Length < artist.Length)
+                    {
+                        results.Add(new SimilarTrack(TrackNormalizer.ToKey(lead, title), score));
+                    }
                 }
             }
 
             return results;
+        }
+
+        // Apple also lists empty duplicates such as "Goo Goo Dolls" below the real "The Goo Goo Dolls",
+        // so a leading "The" must not decide which one matches.
+        private static string NameKey(string name)
+        {
+            const string Article = "the ";
+            var key = TrackNormalizer.NormalizeArtist(name);
+            return key.StartsWith(Article, StringComparison.Ordinal) ? key[Article.Length..] : key;
         }
 
         private static IEnumerable<(string Id, JsonElement Attributes)> Resources(JsonElement container)

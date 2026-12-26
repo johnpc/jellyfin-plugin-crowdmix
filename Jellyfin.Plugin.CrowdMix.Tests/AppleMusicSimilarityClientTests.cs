@@ -50,6 +50,15 @@ namespace Jellyfin.Plugin.CrowdMix.Tests
         }
 
         [Fact]
+        public void AJointCredit_IsAlsoListedUnderItsLeadArtist()
+        {
+            AppleMusicParser.ParseTopSongs(Song("Future, Metro Boomin & Kendrick Lamar", "Like That"), 1d)
+                .Select(t => (t.Key, t.Score)).Should().Equal(
+                    (TrackNormalizer.ToKey("Future, Metro Boomin & Kendrick Lamar", "Like That"), 0.5),
+                    (TrackNormalizer.ToKey("Future", "Like That"), 0.5));
+        }
+
+        [Fact]
         public async Task Responses_AreCachedForTwelveHours()
         {
             var apple = Catalog();
