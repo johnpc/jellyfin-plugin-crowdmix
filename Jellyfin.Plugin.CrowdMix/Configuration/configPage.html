@@ -8,7 +8,6 @@
         <div data-role="content">
             <div class="content-primary">
                 <form class="CrowdMixConfigForm">
-                    <div class="fieldDescription" style="margin-bottom: 1.5em;">Crowd similarity comes from Deezer's public API — no account or key needed.</div>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label>
                             <input id="Enabled" name="Enabled" type="checkbox" is="emby-checkbox" />
@@ -59,6 +58,42 @@
                         <label for="DailyMixSize">Daily mix size:</label>
                         <input id="DailyMixSize" name="DailyMixSize" type="number" min="5" max="200" is="emby-input" />
                     </div>
+                    <h3>Apple Music</h3>
+                    <p class="fieldDescription">
+                        Fill in all of these to read similar artists and top songs from Apple Music. Leave them blank to use Deezer's public API, which needs no key but is reported to be closing in January 2027. The key stays on this server.
+                    </p>
+                    <details style="margin-bottom: 1.5em;">
+                        <summary><strong>How to get these values (about 5 minutes)</strong></summary>
+                        <p>You need a paid <a is="emby-linkbutton" class="button-link" href="https://developer.apple.com/programs/" target="_blank" rel="noopener">Apple Developer Program</a> membership, signed in as the Account Holder or an Admin. An Apple Music subscription is not needed. If you already made a key for another Jellyfin plugin, enter the same values here and skip these steps.</p>
+                        <ol>
+                            <li><strong>Copy your Team ID.</strong> Open <a is="emby-linkbutton" class="button-link" href="https://developer.apple.com/account#MembershipDetailsCard" target="_blank" rel="noopener">Membership details</a> and copy the 10-character Team ID.</li>
+                            <li><strong>Register a Media ID.</strong> Open <a is="emby-linkbutton" class="button-link" href="https://developer.apple.com/account/resources/identifiers/list" target="_blank" rel="noopener">Identifiers</a>, click <strong>+</strong>, choose <strong>Media IDs</strong> and click Continue. Enter any description (e.g. Jellyfin) and an identifier such as media.com.example.jellyfin. Turn on <strong>MusicKit</strong>, then click Continue and Register.</li>
+                            <li><strong>Create the key.</strong> Open <a is="emby-linkbutton" class="button-link" href="https://developer.apple.com/account/resources/authkeys/list" target="_blank" rel="noopener">Keys</a>, click <strong>+</strong> and enter a name. Tick <strong>Media Services</strong> (if you have several Media IDs, click Configure and pick the one from step 2). Click Continue, then Confirm.</li>
+                            <li><strong>Copy the Key ID and download the key.</strong> The 10-character Key ID is shown under the key's name. Click <strong>Download</strong> to save the .p8 file. Apple only lets you download it once, so keep a copy somewhere safe.</li>
+                            <li><strong>Paste the private key.</strong> Open the .p8 file in a text editor and copy everything, including the BEGIN and END lines, into Private key below.</li>
+                            <li><strong>Set the storefront.</strong> Use the two letters after music.apple.com/ in your country's Apple Music links, e.g. us or gb. Then click Save.</li>
+                        </ol>
+                    </details>
+                    <div class="inputContainer">
+                        <label for="AppleMusicTeamId">Team ID:</label>
+                        <input id="AppleMusicTeamId" name="AppleMusicTeamId" type="text" is="emby-input" autocomplete="off" />
+                        <div class="fieldDescription">10 characters, from step 1.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label for="AppleMusicKeyId">Key ID:</label>
+                        <input id="AppleMusicKeyId" name="AppleMusicKeyId" type="text" is="emby-input" autocomplete="off" />
+                        <div class="fieldDescription">10 characters, from step 4.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label for="AppleMusicPrivateKey">Private key:</label>
+                        <textarea id="AppleMusicPrivateKey" name="AppleMusicPrivateKey" rows="6" is="emby-textarea" class="emby-textarea" autocomplete="off" spellcheck="false"></textarea>
+                        <div class="fieldDescription">Everything in the .p8 file, including the BEGIN and END lines (step 5).</div>
+                    </div>
+                    <div class="inputContainer">
+                        <label for="AppleMusicStorefront">Storefront:</label>
+                        <input id="AppleMusicStorefront" name="AppleMusicStorefront" type="text" maxlength="2" is="emby-input" />
+                        <div class="fieldDescription">Two-letter country code of the Apple Music catalog to read. Default us.</div>
+                    </div>
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                             <span>Save</span>
@@ -88,6 +123,10 @@
                         config.MaxTracksPerArtist = parseInt(document.querySelector('#MaxTracksPerArtist').value);
                         config.EnableDailyMix = document.querySelector('#EnableDailyMix').checked;
                         config.DailyMixSize = parseInt(document.querySelector('#DailyMixSize').value);
+                        config.AppleMusicTeamId = document.querySelector('#AppleMusicTeamId').value.trim();
+                        config.AppleMusicKeyId = document.querySelector('#AppleMusicKeyId').value.trim();
+                        config.AppleMusicPrivateKey = document.querySelector('#AppleMusicPrivateKey').value.trim();
+                        config.AppleMusicStorefront = document.querySelector('#AppleMusicStorefront').value.trim();
 
                         ApiClient.updatePluginConfiguration(CrowdMixConfig.pluginUniqueId, config).then(function (result) {
                             Dashboard.processPluginConfigurationUpdateResult(result);
@@ -101,6 +140,10 @@
                 Dashboard.showLoadingMsg();
 
                 ApiClient.getPluginConfiguration(CrowdMixConfig.pluginUniqueId).then(function (config) {
+                    document.querySelector('#AppleMusicTeamId').value = config.AppleMusicTeamId || '';
+                    document.querySelector('#AppleMusicKeyId').value = config.AppleMusicKeyId || '';
+                    document.querySelector('#AppleMusicPrivateKey').value = config.AppleMusicPrivateKey || '';
+                    document.querySelector('#AppleMusicStorefront').value = config.AppleMusicStorefront || 'us';
                     document.querySelector('#Enabled').checked = config.Enabled !== false;
                     document.querySelector('#FallbackToNative').checked = config.FallbackToNative !== false;
                     document.querySelector('#MixSize').value = config.MixSize || 50;
