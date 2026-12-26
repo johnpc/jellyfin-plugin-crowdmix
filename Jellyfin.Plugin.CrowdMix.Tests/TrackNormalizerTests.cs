@@ -39,6 +39,8 @@ namespace Jellyfin.Plugin.CrowdMix.Tests
         public void NormalizeTitle_DropsFeaturedCredit()
         {
             TrackNormalizer.NormalizeTitle("Umbrella feat. Jay-Z").Should().Be("umbrella");
+            TrackNormalizer.NormalizeTitle("Under Pressure (feat. David Bowie)").Should().Be("under pressure");
+            TrackNormalizer.NormalizeTitle("Sunflower [with Swae Lee]").Should().Be("sunflower");
         }
 
         [Fact]

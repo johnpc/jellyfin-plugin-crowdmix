@@ -22,6 +22,8 @@ namespace Jellyfin.Plugin.CrowdMix.LastFm
         private static readonly string[] FeatMarkers =
         {
             " feat.", " feat ", " ft.", " ft ", " featuring ",
+            "(feat.", "(feat ", "(ft.", "(ft ", "(featuring ", "(with ",
+            "[feat.", "[feat ", "[ft.", "[ft ", "[featuring ", "[with ",
         };
 
         /// <summary>
