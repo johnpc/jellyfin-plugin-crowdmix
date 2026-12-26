@@ -103,30 +103,34 @@
             </div>
         </div>
         <script type="text/javascript">
+            // Jellyfin keeps earlier settings pages in the document, and other plugins use the same field ids
+            // (Enabled, AppleMusicKeyId), so only ever look inside this page. The newest copy is the one on screen.
+            var page = Array.prototype.slice.call(document.querySelectorAll('#CrowdMixConfigPage')).pop();
+
             var CrowdMixConfig = {
                 pluginUniqueId: 'fd98574b-53f4-473d-81e1-ca86cce168bd'
             };
 
-            document.querySelector('.CrowdMixConfigForm')
+            page.querySelector('.CrowdMixConfigForm')
                 .addEventListener('submit', function (e) {
                     e.preventDefault();
                     Dashboard.showLoadingMsg();
 
                     ApiClient.getPluginConfiguration(CrowdMixConfig.pluginUniqueId).then(function (config) {
-                        config.Enabled = document.querySelector('#Enabled').checked;
-                        config.FallbackToNative = document.querySelector('#FallbackToNative').checked;
-                        config.MixSize = parseInt(document.querySelector('#MixSize').value);
-                        config.CrowdSimilarityWeight = parseFloat(document.querySelector('#CrowdSimilarityWeight').value);
-                        config.TagOverlapWeight = parseFloat(document.querySelector('#TagOverlapWeight').value);
-                        config.PlayAffinityWeight = parseFloat(document.querySelector('#PlayAffinityWeight').value);
-                        config.FavoriteBonusWeight = parseFloat(document.querySelector('#FavoriteBonusWeight').value);
-                        config.MaxTracksPerArtist = parseInt(document.querySelector('#MaxTracksPerArtist').value);
-                        config.EnableDailyMix = document.querySelector('#EnableDailyMix').checked;
-                        config.DailyMixSize = parseInt(document.querySelector('#DailyMixSize').value);
-                        config.AppleMusicTeamId = document.querySelector('#AppleMusicTeamId').value.trim();
-                        config.AppleMusicKeyId = document.querySelector('#AppleMusicKeyId').value.trim();
-                        config.AppleMusicPrivateKey = document.querySelector('#AppleMusicPrivateKey').value.trim();
-                        config.AppleMusicStorefront = document.querySelector('#AppleMusicStorefront').value.trim();
+                        config.Enabled = page.querySelector('#Enabled').checked;
+                        config.FallbackToNative = page.querySelector('#FallbackToNative').checked;
+                        config.MixSize = parseInt(page.querySelector('#MixSize').value);
+                        config.CrowdSimilarityWeight = parseFloat(page.querySelector('#CrowdSimilarityWeight').value);
+                        config.TagOverlapWeight = parseFloat(page.querySelector('#TagOverlapWeight').value);
+                        config.PlayAffinityWeight = parseFloat(page.querySelector('#PlayAffinityWeight').value);
+                        config.FavoriteBonusWeight = parseFloat(page.querySelector('#FavoriteBonusWeight').value);
+                        config.MaxTracksPerArtist = parseInt(page.querySelector('#MaxTracksPerArtist').value);
+                        config.EnableDailyMix = page.querySelector('#EnableDailyMix').checked;
+                        config.DailyMixSize = parseInt(page.querySelector('#DailyMixSize').value);
+                        config.AppleMusicTeamId = page.querySelector('#AppleMusicTeamId').value.trim();
+                        config.AppleMusicKeyId = page.querySelector('#AppleMusicKeyId').value.trim();
+                        config.AppleMusicPrivateKey = page.querySelector('#AppleMusicPrivateKey').value.trim();
+                        config.AppleMusicStorefront = page.querySelector('#AppleMusicStorefront').value.trim();
 
                         ApiClient.updatePluginConfiguration(CrowdMixConfig.pluginUniqueId, config).then(function (result) {
                             Dashboard.processPluginConfigurationUpdateResult(result);
@@ -136,24 +140,24 @@
                     return false;
                 });
 
-            document.querySelector('#CrowdMixConfigPage').addEventListener('pageshow', function () {
+            page.addEventListener('pageshow', function () {
                 Dashboard.showLoadingMsg();
 
                 ApiClient.getPluginConfiguration(CrowdMixConfig.pluginUniqueId).then(function (config) {
-                    document.querySelector('#AppleMusicTeamId').value = config.AppleMusicTeamId || '';
-                    document.querySelector('#AppleMusicKeyId').value = config.AppleMusicKeyId || '';
-                    document.querySelector('#AppleMusicPrivateKey').value = config.AppleMusicPrivateKey || '';
-                    document.querySelector('#AppleMusicStorefront').value = config.AppleMusicStorefront || 'us';
-                    document.querySelector('#Enabled').checked = config.Enabled !== false;
-                    document.querySelector('#FallbackToNative').checked = config.FallbackToNative !== false;
-                    document.querySelector('#MixSize').value = config.MixSize || 50;
-                    document.querySelector('#CrowdSimilarityWeight').value = config.CrowdSimilarityWeight ?? 1.0;
-                    document.querySelector('#TagOverlapWeight').value = config.TagOverlapWeight ?? 0.4;
-                    document.querySelector('#PlayAffinityWeight').value = config.PlayAffinityWeight ?? 0.3;
-                    document.querySelector('#FavoriteBonusWeight').value = config.FavoriteBonusWeight ?? 0.25;
-                    document.querySelector('#MaxTracksPerArtist').value = config.MaxTracksPerArtist ?? 2;
-                    document.querySelector('#EnableDailyMix').checked = config.EnableDailyMix === true;
-                    document.querySelector('#DailyMixSize').value = config.DailyMixSize || 30;
+                    page.querySelector('#AppleMusicTeamId').value = config.AppleMusicTeamId || '';
+                    page.querySelector('#AppleMusicKeyId').value = config.AppleMusicKeyId || '';
+                    page.querySelector('#AppleMusicPrivateKey').value = config.AppleMusicPrivateKey || '';
+                    page.querySelector('#AppleMusicStorefront').value = config.AppleMusicStorefront || 'us';
+                    page.querySelector('#Enabled').checked = config.Enabled !== false;
+                    page.querySelector('#FallbackToNative').checked = config.FallbackToNative !== false;
+                    page.querySelector('#MixSize').value = config.MixSize || 50;
+                    page.querySelector('#CrowdSimilarityWeight').value = config.CrowdSimilarityWeight ?? 1.0;
+                    page.querySelector('#TagOverlapWeight').value = config.TagOverlapWeight ?? 0.4;
+                    page.querySelector('#PlayAffinityWeight').value = config.PlayAffinityWeight ?? 0.3;
+                    page.querySelector('#FavoriteBonusWeight').value = config.FavoriteBonusWeight ?? 0.25;
+                    page.querySelector('#MaxTracksPerArtist').value = config.MaxTracksPerArtist ?? 2;
+                    page.querySelector('#EnableDailyMix').checked = config.EnableDailyMix === true;
+                    page.querySelector('#DailyMixSize').value = config.DailyMixSize || 30;
 
                     Dashboard.hideLoadingMsg();
                 });
